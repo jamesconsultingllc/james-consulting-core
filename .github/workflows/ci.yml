@@ -9,12 +9,31 @@ name: CI
 #   - Push tag v*                                         -> build-test + publish-stable
 #                                                            (version: <major>.<minor>.<patch>; tag must equal version.json
 #                                                             AND commit must be reachable from the stable branch)
+#
+# Changes that touch only Markdown, docs/ or .claude/ don't run this workflow
+# (the paths filters below). Files under those paths that are packed into
+# the NuGet packages are listed again after the exclusions, so changing or
+# deleting them still builds and packs. Tag pushes always run, since GitHub
+# doesn't apply path filters to tags. A release or hotfix branch runs once it
+# changes version.json or code; use workflow_dispatch to force a run.
 on:
   push:
     branches: [develop, main, master, 'feature/**', 'release/**', 'hotfix/**']
     tags:     ['v*']
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!.claude/**'
+      - 'README.md'
   pull_request:
     branches: [develop, main, master]
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!.claude/**'
+      - 'README.md'
   workflow_dispatch:
 
 # Cancel stale runs on branch pushes; never cancel a tag publish mid-flight.
@@ -54,12 +73,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0  # NBGV + Sonar both need full history
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             9.0.x
@@ -67,7 +86,7 @@ jobs:
 
       - name: Setup Java (Sonar scanner requires JRE)
         if: ${{ vars.SONAR_PROJECT_KEY != '' && env.SONAR_TOKEN_SET == 'true' }}
-        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
@@ -153,12 +172,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             9.0.x
@@ -281,12 +300,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             9.0.x
@@ -403,7 +422,7 @@ jobs:
           retention-days: 90
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: v${{ steps.version.outputs.version }}
           generate_release_notes: true
