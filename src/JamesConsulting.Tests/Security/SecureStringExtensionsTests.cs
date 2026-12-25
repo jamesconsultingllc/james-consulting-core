@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Security;
-using FluentAssertions;
+using AwesomeAssertions;
 using JamesConsulting.Security;
 using Xunit;
 

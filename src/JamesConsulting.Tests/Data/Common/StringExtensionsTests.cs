@@ -1,5 +1,5 @@
 ﻿using System;
-using FluentAssertions;
+using AwesomeAssertions;
 using JamesConsulting.Data.Common;
 using Xunit;
 
