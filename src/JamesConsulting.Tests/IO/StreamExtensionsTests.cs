@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Text;
-using FluentAssertions;
+using AwesomeAssertions;
 using JamesConsulting.IO;
 using Utf8Json;
 using Xunit;

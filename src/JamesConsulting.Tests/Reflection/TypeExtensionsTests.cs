@@ -2,7 +2,7 @@
 using System.Data.Common;
 using System.Linq;
 using System.Reflection;
-using FluentAssertions;
+using AwesomeAssertions;
 using JamesConsulting.Reflection;
 using Xunit;
 

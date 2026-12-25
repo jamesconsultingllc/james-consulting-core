@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Data.Common;
-using FluentAssertions;
+using AwesomeAssertions;
 using JamesConsulting.Data.Common;
 using Xunit;
 
